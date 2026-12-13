@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Pick Shelf Talkers</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #28251f;
+      background: #f5f2eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    h1 {
+      margin: 0 0 1.25rem;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .entry-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      padding: 1.25rem;
+      background: #fff;
+      border: 1px solid #d8d1c5;
+      border-radius: 0.5rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.4rem;
+      font-weight: 650;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #aaa397;
+      border-radius: 0.3rem;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 2.7rem;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: end;
+      gap: 0.75rem;
+    }
+
+    button {
+      padding: 0.7rem 1rem;
+      border: 0;
+      border-radius: 0.3rem;
+      background: #354c3c;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #26392c;
+    }
+
+    .print-button {
+      margin: 1.5rem 0 1rem;
+    }
+
+    #cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5cm;
+      align-items: flex-start;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex: 0 0 9cm;
+      flex-direction: column;
+      width: 9cm;
+      height: 5cm;
+      padding: 0.45cm;
+      overflow: hidden;
+      border: 1px solid #c9b99b;
+      background: #fbf3df;
+      box-shadow: 0 2px 6px #28251f18;
+      animation: card-wobble 4s ease-in-out infinite;
+    }
+
+    @keyframes card-wobble {
+      0%, 100% {
+        transform: rotate(-0.55deg);
+        background-color: #fbf3df;
+      }
+
+      50% {
+        transform: rotate(0.55deg);
+        background-color: #8fbce6;
+      }
+    }
+
+    .card-kicker {
+      margin: 0 0 0.2cm;
+      color: #6a5940;
+      font-size: 0.68rem;
+      font-variant: small-caps;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.25rem;
+      line-height: 1.15;
+    }
+
+    .card-author {
+      margin: 0.12cm 0 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+
+    .card-reason {
+      margin: 0.25cm 0 0;
+      font-size: 0.82rem;
+      line-height: 1.3;
+    }
+
+    .card-picker {
+      margin: auto 0 0 auto;
+      padding-top: 0.15cm;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.82rem;
+      font-style: italic;
+      text-align: right;
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 1rem;
+      }
+
+      .entry-form {
+        grid-template-columns: 1fr;
+      }
+
+      #cards {
+        justify-content: center;
+      }
+    }
+
+    @media print {
+      @page {
+        margin: 1cm;
+      }
+
+      body {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+      }
+
+      h1,
+      .entry-form,
+      .print-button {
+        display: none !important;
+      }
+
+      #cards {
+        gap: 0.3cm;
+      }
+
+      .card {
+        flex: 0 0 9cm;
+        break-inside: avoid;
+        animation: none;
+        box-shadow: none;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Staff Pick Shelf Talkers</h1>
+
+    <form class="entry-form" id="card-form">
+      <label>
+        Book title
+        <input id="title" name="title" type="text" required>
+      </label>
+      <label>
+        Author
+        <input id="author" name="author" type="text">
+      </label>
+      <label>
+        Why we like it
+        <textarea id="reason" name="reason" rows="2"></textarea>
+      </label>
+      <label>
+        Whose pick?
+        <input id="picker" name="picker" type="text">
+      </label>
+      <div class="form-actions">
+        <button type="submit">Add card</button>
+      </div>
+    </form>
+
+    <button class="print-button" id="print-button" type="button">Print these</button>
+    <section id="cards" aria-label="Shelf talker cards" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const form = document.getElementById("card-form");
+    const cards = document.getElementById("cards");
+
+    function addTextElement(parent, tagName, className, text) {
+      const element = document.createElement(tagName);
+      element.className = className;
+      element.textContent = text;
+      parent.appendChild(element);
+      return element;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const title = document.getElementById("title").value.trim();
+      if (!title) {
+        document.getElementById("title").setCustomValidity("Please enter a book title.");
+        form.reportValidity();
+        return;
+      }
+
+      const author = document.getElementById("author").value.trim();
+      const reason = document.getElementById("reason").value.trim();
+      const picker = document.getElementById("picker").value.trim();
+      const card = document.createElement("article");
+      card.className = "card";
+
+      addTextElement(card, "p", "card-kicker", "Staff Pick");
+      addTextElement(card, "h2", "card-title", title);
+      if (author) addTextElement(card, "p", "card-author", author);
+      if (reason) addTextElement(card, "p", "card-reason", reason);
+      if (picker) addTextElement(card, "p", "card-picker", picker);
+
+      cards.appendChild(card);
+      form.reset();
+      document.getElementById("title").focus();
+    });
+
+    document.getElementById("title").addEventListener("input", (event) => {
+      event.currentTarget.setCustomValidity("");
+    });
+
+    document.getElementById("print-button").addEventListener("click", () => {
+      window.print();
+    });
+  </script>
+</body>
+</html>
